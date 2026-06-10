@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HustLib – Thư viện Bách Khoa Hà Nội</title>
+<script src="file:///d:/Dowload/Program%20Files%20(x86)/Microsoft%20Office/root/Office16/sdxs/FA000000002/OfflineFiles/react.min_f22492ae996884949f5f0e0204796add.js"></script>
+<script src="file:///d:/Dowload/Program%20Files%20(x86)/Microsoft%20Office/root/Office16/sdxs/FA000000002/OfflineFiles/react-dom.min_d5d1da72c1d80e3e69b1f09d826922df.js"></script>
+<style>
+:root {
+  --hust-red:#B31A1A; --hust-red-dark:#8B1515; --hust-red-muted:rgba(179,26,26,0.12);
+  --bg:#fff; --bg-2:#f7f7f8; --bg-3:#eeeff1; --border:#e0e1e5;
+  --fg:#1a1b1e; --fg-2:#4a4d57; --fg-3:#8b8f9e;
+  --primary:var(--hust-red);
+  --success:#16a34a; --success-bg:#dcfce7;
+  --warning:#d97706; --warning-bg:#fef3c7;
+  --destructive:#dc2626; --destructive-bg:rgba(220,38,38,0.08);
+  --muted-bg:#f1f2f4;
+  --shadow-sm:0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md:0 4px 16px rgba(0,0,0,0.1);
+  --shadow-lg:0 8px 32px rgba(0,0,0,0.14);
+  --radius:10px; --radius-sm:6px; --radius-lg:16px;
+  --transition:0.18s ease;
+  --font:'Segoe UI',system-ui,-apple-system,sans-serif;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0f1012; --bg-2:#17191d; --bg-3:#1f2128; --border:#2c2f3a;
+  --fg:#f0f1f3; --fg-2:#b0b4c4; --fg-3:#686c7c;
+  --hust-red-muted:rgba(179,26,26,0.2);
+  --success-bg:#052e16; --warning-bg:#1c1004;
+  --destructive-bg:rgba(220,38,38,0.15); --muted-bg:#1f2128;
+}}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--fg);line-height:1.6;min-height:100vh}
+button{cursor:pointer;font-family:inherit;border:none;background:none}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg-2)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:99px}
+
+/* Toast */
+#toast-root{position:fixed;top:1rem;right:1rem;z-index:9999;display:flex;flex-direction:column;gap:.5rem;pointer-events:none}
+.toast{padding:.75rem 1rem;border-radius:var(--radius-sm);background:var(--bg);border:1px solid var(--border);box-shadow:var(--shadow-lg);font-size:.875rem;display:flex;align-items:center;gap:.5rem;pointer-events:auto;max-width:320px;animation:toastIn .25s ease}
+.toast.success{border-color:var(--success);background:var(--success-bg);color:var(--success)}
+.toast.error{border-color:var(--destructive);background:var(--destructive-bg);color:var(--destructive)}
+.toast.info{border-color:var(--hust-red);background:var(--hust-red-muted);color:var(--hust-red)}
+@keyframes toastIn{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:translateX(0)}}
+
+/* Nav */
+.app{display:flex;flex-direction:column;min-height:100vh}
+.nav{background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:100}
+.nav-inner{max-width:1200px;margin:0 auto;padding:0 1rem;display:flex;align-items:center;height:60px;gap:1rem}
+.nav-logo{display:flex;align-items:center;gap:.5rem;font-weight:700;font-size:1.1rem;color:var(--hust-red);cursor:pointer;white-space:nowrap}
+.nav-logo span{color:var(--fg)}
+.nav-links{display:flex;gap:.25rem;margin-left:auto}
+.nav-link{padding:.4rem .75rem;border-radius:var(--radius-sm);font-size:.875rem;color:var(--fg-2);transition:var(--transition);white-space:nowrap;cursor:pointer}
+.nav-link:hover,.nav-link.active{background:var(--hust-red-muted);color:var(--hust-red);font-weight:600}
+.nav-hamburger{display:none;padding:.5rem;color:var(--fg);margin-left:auto}
+@media(max-width:640px){
+  .nav-links{display:none;position:absolute;top:60px;left:0;right:0;background:var(--bg);border-bottom:1px solid var(--border);flex-direction:column;padding:.5rem;gap:.25rem;box-shadow:var(--shadow-md)}
+  .nav-links.open{display:flex}
+  .nav-hamburger{display:flex}
+  .nav-link{padding:.6rem .75rem}
+}
+.page{max-width:1200px;margin:0 auto;padding:1.5rem 1rem;width:100%}
+
+/* Card */
+.card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow-sm);overflow:hidden}
+.card-header{padding:1rem 1.25rem;border-bottom:1px solid var(--border)}
+.card-body{padding:1.25rem}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem 1rem;border-radius:var(--radius-sm);font-size:.875rem;font-weight:600;transition:var(--transition);white-space:nowrap;cursor:pointer}
+.btn-primary{background:var(--hust-red);color:#fff}
+.btn-primary:hover{background:var(--hust-red-dark)}
+.btn-outline{background:transparent;border:1.5px solid var(--hust-red);color:var(--hust-red)}
+.btn-outline:hover{background:var(--hust-red-muted)}
+.btn-ghost{background:transparent;color:var(--fg-2)}
+.btn-ghost:hover{background:var(--bg-3);color:var(--fg)}
+.btn-sm{padding:.3rem .6rem;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+
+/* Badge */
+.badge{display:inline-flex;align-items:center;padding:.2rem .55rem;border-radius:99px;font-size:.75rem;font-weight:600;white-space:nowrap}
+.badge-green{background:var(--success-bg);color:var(--success)}
+.badge-red{background:var(--destructive-bg);color:var(--destructive)}
+.badge-yellow{background:var(--warning-bg);color:var(--warning)}
+.badge-primary{background:var(--hust-red-muted);color:var(--hust-red)}
+.badge-muted{background:var(--muted-bg);color:var(--fg-3)}
+
+/* Form */
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-label{font-size:.875rem;font-weight:600;color:var(--fg-2)}
+.form-input{background:var(--bg-2);border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:.55rem .75rem;font-size:.875rem;color:var(--fg);outline:none;transition:var(--transition);width:100%}
+.form-input:focus{border-color:var(--hust-red);background:var(--bg)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+@media(max-width:520px){.form-row{grid-template-columns:1fr}}
+
+/* Modal */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;display:flex;align-items:center;justify-content:center;padding:1rem;backdrop-filter:blur(3px)}
+.modal{background:var(--bg);border-radius:var(--radius-lg);width:100%;max-height:90vh;overflow-y:auto;box-shadow:var(--shadow-lg)}
+.modal-sm{max-width:480px}.modal-md{max-width:640px}.modal-lg{max-width:900px}
+.modal-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:var(--bg);z-index:1}
+.modal-title{font-size:1.1rem;font-weight:700}
+.modal-body{padding:1.5rem}
+.modal-footer{padding:1rem 1.5rem;border-top:1px solid var(--border);display:flex;gap:.75rem;justify-content:flex-end}
+@media(max-width:600px){.modal-body{padding:1rem}}
+
+/* Sheet */
+.sheet-overlay{position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:200}
+.sheet{position:fixed;top:0;right:0;bottom:0;width:min(380px,100vw);background:var(--bg);border-left:1px solid var(--border);z-index:201;display:flex;flex-direction:column;box-shadow:var(--shadow-lg);animation:slideIn .2s ease}
+@keyframes slideIn{from{transform:translateX(100%)}to{transform:translateX(0)}}
+.sheet-header{padding:1.25rem 1.5rem;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.sheet-body{padding:1.5rem;overflow-y:auto;flex:1}
+.sheet-footer{padding:1rem 1.5rem;border-top:1px solid var(--border)}
+
+/* Section title */
+.section-title{font-size:1.4rem;font-weight:800;color:var(--fg);display:flex;align-items:center;gap:.5rem}
+.section-title::before{content:'';display:block;width:4px;height:1.4rem;background:var(--hust-red);border-radius:2px}
+
+/* Book grid */
+.book-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem}
+@media(max-width:560px){.book-grid{grid-template-columns:1fr}}
+.book-card{background:var(--bg);border:1.5px solid var(--border);border-radius:var(--radius);overflow:hidden;transition:var(--transition);display:flex;flex-direction:column}
+.book-card:hover{border-color:var(--hust-red);box-shadow:var(--shadow-md);transform:translateY(-2px)}
+.book-cover{height:140px;background:linear-gradient(135deg,#B31A1A 0%,#7a1010 100%);display:flex;align-items:center;justify-content:center;color:#fff;font-size:2.5rem;position:relative}
+.book-cover-code{position:absolute;bottom:.5rem;right:.5rem;font-size:.7rem;background:rgba(0,0,0,.4);color:#fff;padding:.2rem .4rem;border-radius:4px;font-family:monospace}
+.book-info{padding:1rem;flex:1;display:flex;flex-direction:column;gap:.4rem}
+.book-title{font-weight:700;font-size:.95rem;line-height:1.3}
+.book-tags{display:flex;gap:.4rem;flex-wrap:wrap;margin-top:.2rem}
+.book-actions{padding:.75rem 1rem;border-top:1px solid var(--border);display:flex;gap:.5rem;flex-wrap:wrap}
+
+/* Filters */
+.filter-bar{background:var(--bg-2);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;display:flex;flex-direction:column;gap:.75rem}
+.filter-row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+.chip{display:inline-flex;align-items:center;padding:.3rem .7rem;border-radius:99px;border:1.5px solid var(--border);background:var(--bg);font-size:.8rem;cursor:pointer;transition:var(--transition);color:var(--fg-2)}
+.chip.active{border-color:var(--hust-red);background:var(--hust-red-muted);color:var(--hust-red);font-weight:600}
+.chip:hover:not(.active){border-color:var(--fg-3)}
+
+/* PDF Reader */
+.pdf-reader{background:#2a2a2a;border-radius:var(--radius);overflow:hidden}
+.pdf-toolbar{background:#1a1a1a;padding:.5rem 1rem;display:flex;align-items:center;gap:.75rem;color:#ccc;font-size:.8rem;flex-wrap:wrap}
+.pdf-scroll{padding:1rem;overflow-y:auto;max-height:52vh;position:relative}
+.pdf-page{background:#fff;margin:0 auto;max-width:600px;padding:2rem;min-height:260px;box-shadow:0 2px 12px rgba(0,0,0,.4);border-radius:2px;color:#333;font-size:.9rem;line-height:1.8}
+.pdf-page h2{color:#B31A1A;margin-bottom:1rem;font-size:1.1rem}
+.pdf-page p{margin-bottom:.75rem;white-space:pre-line}
+
+/* Ad overlay */
+.ad-overlay{position:absolute;inset:0;background:rgba(255,255,255,.96);z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.75rem}
+@media(prefers-color-scheme:dark){.ad-overlay{background:rgba(15,16,18,.96)}}
+.ad-box{width:90%;max-width:420px;min-height:140px;background:var(--bg-2);border:2px dashed var(--border);border-radius:var(--radius);display:flex;align-items:center;justify-content:center;color:var(--fg-3);font-size:.9rem;position:relative;padding:1rem}
+.ad-close-btn{position:absolute;top:.4rem;right:.4rem;width:26px;height:26px;border-radius:50%;background:var(--bg-3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:.8rem;cursor:pointer;color:var(--fg-2);line-height:1}
+.ad-close-btn:hover{background:var(--border)}
+.ad-skip{font-size:.75rem;color:var(--fg-3)}
+
+/* Payment */
+.pay-row{display:flex;gap:.75rem;flex-wrap:wrap}
+.pay-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4rem;padding:1.25rem .75rem;border-radius:var(--radius);border:2px solid var(--border);background:var(--bg-2);transition:var(--transition);cursor:pointer;flex:1;min-width:120px}
+.pay-btn:hover,.pay-btn.sel{border-color:var(--hust-red);background:var(--hust-red-muted)}
+.pay-icon{font-size:1.8rem}
+.pay-label{font-size:.875rem;font-weight:700;color:var(--fg)}
+.pay-sub{font-size:.72rem;color:var(--fg-3);text-align:center}
+.qr-mock{width:120px;height:120px;background:repeating-conic-gradient(#000 0% 25%,#fff 0% 50%) 0 0/10px 10px;border:3px solid #000;border-radius:4px;margin:0 auto}
+
+/* Seat booking */
+.seat-grid-wrapper{overflow-x:auto;padding-bottom:.5rem}
+.seat-grid{display:grid;grid-template-columns:repeat(8,44px);gap:8px;min-width:fit-content;padding:1rem}
+.seat{width:44px;height:44px;border-radius:var(--radius-sm);border:2px solid;display:flex;align-items:center;justify-content:center;font-size:.65rem;font-weight:700;transition:var(--transition);cursor:pointer;user-select:none}
+.seat.avail{background:#e8f5e9;border-color:#4caf50;color:#2e7d32}
+.seat.avail:hover{background:var(--hust-red-muted);border-color:var(--hust-red);color:var(--hust-red);transform:scale(1.1)}
+.seat.booked{background:rgba(220,38,38,.1);border-color:#dc2626;color:#dc2626;cursor:not-allowed}
+.seat.broken{background:var(--muted-bg);border-color:var(--border);color:var(--fg-3);cursor:not-allowed}
+.seat.sel{background:var(--hust-red-muted);border-color:var(--hust-red);color:var(--hust-red);transform:scale(1.1)}
+@media(prefers-color-scheme:dark){
+  .seat.avail{background:rgba(76,175,80,.15)}
+  .seat.booked{background:rgba(220,38,38,.15)}
+}
+.seat-legend{display:flex;gap:1rem;flex-wrap:wrap;padding:.75rem 1rem;font-size:.8rem}
+.leg-item{display:flex;align-items:center;gap:.4rem}
+.leg-dot{width:12px;height:12px;border-radius:3px;border:2px solid}
+
+/* Shelf */
+.shelf-item{display:flex;align-items:center;gap:.75rem;padding:.75rem;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--bg-2);flex-wrap:wrap}
+.shelf-icon{width:36px;height:36px;background:var(--hust-red-muted);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--hust-red);font-size:1.1rem;flex-shrink:0}
+.shelf-info{flex:1;min-width:0}
+.shelf-title{font-weight:600;font-size:.875rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shelf-sub{font-size:.75rem;color:var(--fg-3)}
+
+/* Tabs */
+.tabs{display:flex;gap:.25rem;border-bottom:2px solid var(--border);overflow-x:auto}
+.tab{padding:.6rem 1rem;font-size:.875rem;font-weight:600;color:var(--fg-3);border-bottom:2px solid transparent;margin-bottom:-2px;transition:var(--transition);white-space:nowrap;cursor:pointer}
+.tab.active{color:var(--hust-red);border-bottom-color:var(--hust-red)}
+.tab:hover:not(.active){color:var(--fg-2)}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#B31A1A 0%,#7a1010 60%,#1a0505 100%);padding:3rem 1.5rem;border-radius:var(--radius-lg);color:#fff;position:relative;overflow:hidden;margin-bottom:1.5rem}
+.hero::after{content:'';position:absolute;top:-30%;right:-10%;width:400px;height:400px;background:rgba(255,255,255,.05);border-radius:50%;pointer-events:none}
+.hero-title{font-size:clamp(1.5rem,4vw,2.4rem);font-weight:900;line-height:1.2}
+.hero-sub{font-size:1rem;opacity:.85;margin-top:.5rem;max-width:500px}
+.hero-actions{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.hero-btn{padding:.65rem 1.25rem;border-radius:var(--radius-sm);font-weight:700;font-size:.9rem;cursor:pointer;transition:var(--transition);border:none}
+.hero-btn-w{background:#fff;color:#B31A1A}.hero-btn-w:hover{background:#f0f0f0}
+.hero-btn-o{background:transparent;border:2px solid rgba(255,255,255,.6);color:#fff}.hero-btn-o:hover{background:rgba(255,255,255,.1)}
+.stats-bar{display:flex;gap:2rem;margin-top:2rem;flex-wrap:wrap}
+.stat-num{font-size:1.5rem;font-weight:900}
+.stat-label{font-size:.75rem;opacity:.7}
+
+/* Utilities */
+.flex{display:flex}.items-center{align-items:center}.justify-between{justify-content:space-between}
+.gap-2{gap:.5rem}.gap-3{gap:.75rem}
+.mt-3{margin-top:.75rem}.mt-4{margin-top:1rem}.mb-3{margin-bottom:.75rem}.mb-4{margin-bottom:1rem}
+.text-xs{font-size:.75rem}.text-sm{font-size:.875rem}.text-muted{color:var(--fg-3)}.font-bold{font-weight:700}
+.text-center{text-align:center}
+.w-full{width:100%}
+.divider{height:1px;background:var(--border);margin:1rem 0}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast-root"></div>
+<script>
+"use strict";
+const {useState,useEffect,useRef,useCallback,useMemo} = React;
+
+// ── TOAST ────────────────────────────────────────────
+let _tid = 0;
+const _tl = [];
+function toast(msg, type) {
+  type = type || 'info';
+  const id = ++_tid;
+  _tl.forEach(function(f){ f({id:id,msg:msg,type:type}); });
+  setTimeout(function(){ _tl.forEach(function(f){ f({id:id,rm:true}); }); }, 3600);
+}
+function ToastRoot() {
+  const [list, setList] = useState([]);
+  useEffect(function(){
+    function h(t){ t.rm ? setList(function(p){ return p.filter(function(x){ return x.id!==t.id; }); }) : setList(function(p){ return p.concat([t]); }); }
+    _tl.push(h);
+    return function(){ var i=_tl.indexOf(h); if(i>-1) _tl.splice(i,1); };
+  },[]);
+  var icons = {success:'✓', error:'✕', info:'ℹ'};
+  return React.createElement('div',{id:'toast-root'},
+    list.map(function(t){
+      return React.createElement('div',{key:t.id,className:'toast '+t.type},
+        React.createElement('span',null,icons[t.type]||'ℹ'),
+        React.createElement('span',null,t.msg)
+      );
+    })
+  );
+}
+
+// ── DATA ─────────────────────────────────────────────
+var BOOKS = [
+  {id:'b1',title:'Giải tích I',code:'MI1111',author:'Viện Toán & Tin học – HUST',category:'Toán học',status:'Còn sách',qty:5,desc:'Nền tảng cho toàn bộ môn học kỹ thuật. Xuất hiện trong kỳ thi giữa và cuối kỳ.',type:'Cả hai',price:45000,icon:'∫'},
+  {id:'b2',title:'Vật lý đại cương I',code:'PH1110',author:'Bộ môn Vật lý – HUST',category:'Vật lý',status:'Còn sách',qty:3,desc:'Cơ học và nhiệt động lực học. Đề thi thường 40% từ Cơ học cổ điển.',type:'Cả hai',price:50000,icon:'⚛'},
+  {id:'b3',title:'Đại số tuyến tính',code:'MI1141',author:'Viện Toán & Tin học – HUST',category:'Toán học',status:'Còn sách',qty:8,desc:'Ma trận, định thức, không gian vectơ. Thi cuối kỳ 60% từ ma trận.',type:'Cả hai',price:42000,icon:'⊞'},
+  {id:'b4',title:'Kỹ thuật lập trình C/C++',code:'IT1110',author:'Viện CNTT – HUST',category:'CNTT',status:'Còn sách',qty:6,desc:'Cấu trúc dữ liệu và giải thuật căn bản. Môn quan trọng nhất CNTT năm 1.',type:'Cả hai',price:55000,icon:'{}'},
+  {id:'b5',title:'Triết học Mác – Lênin',code:'SSH1110',author:'Viện KHXH – HUST',category:'Xã hội',status:'Còn sách',qty:12,desc:'Môn học bắt buộc toàn trường. Thi cuối kỳ hình thức tự luận.',type:'Cả hai',price:38000,icon:'☭'},
+  {id:'b6',title:'Hóa đại cương',code:'CH1010',author:'Viện Kỹ thuật Hóa học – HUST',category:'Hóa học',status:'Hết sách',qty:0,desc:'Cơ sở hóa học vô cơ và hữu cơ. Quan trọng cho ngành Hóa – Vật liệu.',type:'Online',price:40000,icon:'⚗'},
+  {id:'b7',title:'Vật lý đại cương II',code:'PH1120',author:'Bộ môn Vật lý – HUST',category:'Vật lý',status:'Còn sách',qty:4,desc:'Điện từ học và quang học. Điện từ trường chiếm 50% đề thi.',type:'Cả hai',price:50000,icon:'⚡'},
+  {id:'b8',title:'Giải tích II',code:'MI1121',author:'Viện Toán & Tin học – HUST',category:'Toán học',status:'Còn sách',qty:7,desc:'Tích phân bội, tích phân đường, chuỗi số. Nâng cao hơn Giải tích I.',type:'Cả hai',price:45000,icon:'∬'},
+];
+var CATEGORIES = ['Tất cả','Toán học','Vật lý','CNTT','Hóa học','Xã hội'];
+var TIMESLOTS = ['07:00','08:00','09:00','10:00','11:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'];
+
+function makeSeats() {
+  var rows = ['A','B','C','D','E','F'], out = [];
+  rows.forEach(function(r){
+    for(var c=1;c<=8;c++){
+      var rnd = Math.random();
+      out.push({id:r+'-'+c, row:r, col:c, status: rnd<.25?'booked':rnd<.32?'broken':'avail', price:8000});
+    }
+  });
+  return out;
+}
+var INIT_SEATS = makeSeats();
+
+// ── HELPERS ──────────────────────────────────────────
+function ce(tag,props){ var args=[tag,props||null]; for(var i=2;i<arguments.length;i++) args.push(arguments[i]); return React.createElement.apply(React,args); }
+
+// ── MODAL ────────────────────────────────────────────
+function Modal(props) {
+  var open=props.open, onClose=props.onClose, title=props.title, size=props.size||'md', footer=props.footer, children=props.children;
+  useEffect(function(){
+    document.body.style.overflow = open ? 'hidden' : '';
+    return function(){ document.body.style.overflow=''; };
+  },[open]);
+  if(!open) return null;
+  return ce('div',{className:'modal-overlay',onClick:function(e){ if(e.target===e.currentTarget) onClose(); }},
+    ce('div',{className:'modal modal-'+size},
+      ce('div',{className:'modal-header'},
+        ce('span',{className:'modal-title'},title),
+        ce('button',{className:'btn btn-ghost btn-sm',onClick:onClose},'✕')
+      ),
+      ce('div',{className:'modal-body'},children),
+      footer && ce('div',{className:'modal-footer'},footer)
+    )
+  );
+}
+
+// ── SHEET ────────────────────────────────────────────
+function Sheet(props) {
+  var open=props.open, onClose=props.onClose, title=props.title, footer=props.footer, children=props.children;
+  useEffect(function(){
+    document.body.style.overflow = open ? 'hidden' : '';
+    return function(){ document.body.style.overflow=''; };
+  },[open]);
+  if(!open) return null;
+  return ce(React.Fragment,null,
+    ce('div',{className:'sheet-overlay',onClick:onClose}),
+    ce('div',{className:'sheet'},
+      ce('div',{className:'sheet-header'},
+        ce('span',{style:{fontWeight:700,fontSize:'1rem'}},title),
+        ce('button',{className:'btn btn-ghost btn-sm',onClick:onClose},'✕')
+      ),
+      ce('div',{className:'sheet-body'},children),
+      footer && ce('div',{className:'sheet-footer'},footer)
+    )
+  );
+}
+
+// ── AD OVERLAY ───────────────────────────────────────
+function AdOverlay(props) {
+  var visible=props.visible, onClose=props.onClose, sec=props.sec;
+  if(!visible) return null;
+  return ce('div',{className:'ad-overlay'},
+    ce('div',{className:'text-xs',style:{color:'var(--fg-3)'}}, 'Quảng cáo – nội dung được tài trợ'),
+    ce('div',{className:'ad-box'},
+      ce('button',{className:'ad-close-btn',onClick:onClose},'✕'),
+      ce('span',null,'[ Quảng cáo ]')
+    ),
+    sec>0
+      ? ce('div',{className:'ad-skip'},'Bỏ qua sau '+sec+'s')
+      : ce('button',{className:'btn btn-outline btn-sm',onClick:onClose},'✕ Đóng quảng cáo')
+  );
+}
+
+// ── PDF READER ───────────────────────────────────────
+function PDFReader(props) {
+  var open=props.open, onClose=props.onClose, book=props.book, isRented=props.isRented;
+  var _p=useState(1), page=_p[0], setPage=_p[1];
+  var _z=useState(100), zoom=_z[0], setZoom=_z[1];
+  var _a=useState(false), adVis=_a[0], setAdVis=_a[1];
+  var _s=useState(5), adSec=_s[0], setAdSec=_s[1];
+  var adTimer=useRef(null), countTimer=useRef(null);
+  var TOTAL=12;
+
+  useEffect(function(){
+    if(!open){ setPage(1); setZoom(100); setAdVis(false); clearInterval(adTimer.current); clearInterval(countTimer.current); }
+  },[open]);
+
+  // Trigger ad every 120s only on paid pages when rented
+  useEffect(function(){
+    clearInterval(adTimer.current);
+    if(!open || !isRented || page<=2) return;
+    adTimer.current = setInterval(function(){
+      setAdVis(true); setAdSec(5);
+    }, 120000);
+    return function(){ clearInterval(adTimer.current); };
+  },[open,isRented,page]);
+
+  // Countdown for skip button
+  useEffect(function(){
+    clearInterval(countTimer.current);
+    if(!adVis) return;
+    countTimer.current = setInterval(function(){
+      setAdSec(function(s){
+        if(s<=1){ clearInterval(countTimer.current); return 0; }
+        return s-1;
+      });
+    },1000);
+    return function(){ clearInterval(countTimer.current); };
+  },[adVis]);
+
+  if(!open || !book) return null;
+  var isFree = page<=2;
+  var canView = isFree || isRented;
+
+  var PAGE_CONTENT = {
+    1:{t:'Lời nói đầu',b:'Giáo trình "'+book.title+'" được biên soạn dành cho sinh viên bậc đại học Bách Khoa Hà Nội.\n\nNội dung được cập nhật theo chương trình mới nhất, phù hợp yêu cầu đào tạo kỹ sư hiện đại.'},
+    2:{t:'Mục lục',b:'Chương 1: Giới thiệu chung ............1\nChương 2: Kiến thức cơ bản ............25\nChương 3: Lý thuyết nâng cao .........67\nChương 4: Ứng dụng thực tiễn .......120\nChương 5: Bài tập và lời giải .......180\nPhụ lục A: Công thức tổng hợp ......220'},
+  };
+  var pd = PAGE_CONTENT[page] || {
+    t: 'Chương '+(page-2),
+    b: canView
+      ? 'Nội dung chương '+(page-2)+'.\n\nBao gồm lý thuyết, ví dụ minh họa và bài tập thực hành dành cho sinh viên Bách Khoa Hà Nội.'
+      : '🔒 Nội dung này yêu cầu thuê sách online để xem đầy đủ.\n\nChọn nút "🌐 Online" để đăng ký và mở khóa toàn bộ nội dung.'
+  };
+
+  return ce('div',{className:'modal-overlay'},
+    ce('div',{className:'modal modal-lg',style:{maxHeight:'92vh'}},
+      ce('div',{className:'modal-header'},
+        ce('span',{className:'modal-title'},'📖 '+book.title),
+        ce('div',{style:{display:'flex',gap:'.5rem',alignItems:'center'}},
+          isRented && ce('span',{className:'badge badge-green'},'✓ Đã thuê'),
+          ce('button',{className:'btn btn-ghost btn-sm',onClick:onClose},'✕')
+        )
+      ),
+      ce('div',{style:{background:'#2a2a2a',borderRadius:'var(--radius)',overflow:'hidden'}},
+        ce('div',{className:'pdf-toolbar'},
+          ce('button',{className:'btn btn-ghost btn-sm',style:{color:'#ccc'},onClick:function(){setPage(function(p){return Math.max(1,p-1);});},disabled:page===1},'‹ Trước'),
+          ce('span',null,'Trang '+page+' / '+TOTAL),
+          ce('button',{className:'btn btn-ghost btn-sm',style:{color:'#ccc'},onClick:function(){setPage(function(p){return Math.min(TOTAL,p+1);});},disabled:page===TOTAL},'Sau ›'),
+          ce('span',{style:{marginLeft:'auto'}}),
+          ce('button',{className:'btn btn-ghost btn-sm',style:{color:'#ccc'},onClick:function(){setZoom(function(z){return Math.max(70,z-10);});}},'−'),
+          ce('span',null,zoom+'%'),
+          ce('button',{className:'btn btn-ghost btn-sm',style:{color:'#ccc'},onClick:function(){setZoom(function(z){return Math.min(150,z+10);});}},' + ')
+        ),
+        ce('div',{className:'pdf-scroll'},
+          ce(AdOverlay,{visible:adVis,onClose:function(){setAdVis(false);},sec:adSec}),
+          ce('div',{className:'pdf-page',style:{transform:'scale('+zoom/100+')',transformOrigin:'top center'}},
+            ce('h2',null,pd.t),
+            ce('p',null,pd.b),
+            isFree && ce('p',{style:{marginTop:'1rem',color:'#aaa',fontSize:'.8rem',borderTop:'1px solid #eee',paddingTop:'.75rem'}},'✓ Đọc MIỄN PHÍ – Không có quảng cáo')
+          )
+        )
+      ),
+      ce('div',{className:'modal-footer'},
+        ce('div',{className:'tabs',style:{borderBottom:'none',flex:1}},
+          [1,2,3,4,5,6].map(function(p){
+            return ce('button',{key:p,className:'tab'+(page===p?' active':''),onClick:function(){setPage(p);}},
+              p<=2 ? 'Miễn phí '+p : 'Chương '+(p-2)
+            );
+          })
+        ),
+        ce('button',{className:'btn btn-ghost',onClick:onClose},'Đóng')
+      )
+    )
+  );
+}
+
+// ── PAYMENT MODAL ────────────────────────────────────
+function PayModal(props) {
+  var open=props.open, onClose=props.onClose, amount=props.amount, label=props.label, onPaid=props.onPaid;
+  var _m=useState(null), method=_m[0], setMethod=_m[1];
+  var _d=useState(false), done=_d[0], setDone=_d[1];
+
+  useEffect(function(){ if(open){ setMethod(null); setDone(false); } },[open]);
+
+  function confirm() {
+    if(!method){ toast('Vui lòng chọn phương thức','error'); return; }
+    setDone(true);
+    setTimeout(function(){ onPaid && onPaid(method); onClose(); setDone(false); }, 1000);
+  }
+
+  if(!open) return null;
+
+  if(done) return ce(Modal,{open:true,onClose:onClose,title:'💳 Thanh toán',size:'sm'},
+    ce('div',{className:'text-center',style:{padding:'2rem 0'}},
+      ce('div',{style:{fontSize:'3rem',marginBottom:'.5rem'}},'✅'),
+      ce('div',{style:{fontWeight:700,fontSize:'1.1rem'}},'Thanh toán thành công!'),
+      ce('div',{style:{color:'var(--fg-3)',fontSize:'.875rem',marginTop:'.4rem'}},'Đang xử lý...')
+    )
+  );
+
+  return ce(Modal,{open:true,onClose:onClose,title:'💳 Thanh toán',size:'sm',
+    footer:ce(React.Fragment,null,
+      ce('button',{className:'btn btn-ghost',onClick:onClose},'Hủy'),
+      ce('button',{className:'btn btn-primary',onClick:confirm,disabled:!method},'Xác nhận thanh toán')
+    )
+  },
+    ce('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}},
+      ce('div',{style:{background:'var(--bg-2)',borderRadius:'var(--radius-sm)',padding:'.75rem',textAlign:'center'}},
+        ce('div',{style:{fontSize:'.8rem',color:'var(--fg-3)'}},label),
+        ce('div',{style:{fontSize:'1.5rem',fontWeight:900,color:'var(--hust-red)',marginTop:'.25rem'}},(amount||0).toLocaleString()+'đ')
+      ),
+      ce('div',{style:{fontSize:'.875rem',fontWeight:700,color:'var(--fg-2)'}},'Chọn phương thức:'),
+      ce('div',{className:'pay-row'},
+        ce('button',{className:'pay-btn'+(method==='online'?' sel':''),onClick:function(){setMethod('online');}},
+          ce('div',{className:'pay-icon'},'📱'),
+          ce('div',{className:'pay-label'},'Thanh toán Online'),
+          ce('div',{className:'pay-sub'},'QR / Chuyển khoản')
+        ),
+        ce('button',{className:'pay-btn'+(method==='offline'?' sel':''),onClick:function(){setMethod('offline');}},
+          ce('div',{className:'pay-icon'},'🏦'),
+          ce('div',{className:'pay-label'},'Thanh toán Offline'),
+          ce('div',{className:'pay-sub'},'Tại quầy thư viện')
+        )
+      ),
+      method==='online' && ce('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'.75rem',padding:'1rem',background:'var(--bg-2)',borderRadius:'var(--radius)',border:'1px solid var(--border)'}},
+        ce('div',{style:{fontSize:'.8rem',color:'var(--fg-3)'}},'Quét mã QR để thanh toán'),
+        ce('div',{className:'qr-mock'}),
+        ce('div',{style:{fontSize:'.75rem',color:'var(--fg-3)',textAlign:'center'}},'HUST Library • Vietcombank 10203040506'),
+        ce('div',{style:{fontSize:'.7rem',color:'var(--warning)',background:'var(--warning-bg)',padding:'.4rem .6rem',borderRadius:'var(--radius-sm)',textAlign:'center'}},'⏱ Mã QR có hiệu lực 15 phút')
+      ),
+      method==='offline' && ce('div',{style:{padding:'.75rem',background:'var(--bg-2)',borderRadius:'var(--radius-sm)',fontSize:'.875rem',color:'var(--fg-2)',lineHeight:1.7}},
+        '📍 Đến quầy thư viện Tạ Quang Bửu (tầng 1) để thanh toán.\nGiờ phục vụ: T2–T6, 08:00–17:00.'
+      )
+    )
+  );
+}
+
+// ── RENTAL FORM ──────────────────────────────────────
+function RentalForm(props) {
+  var open=props.open, onClose=props.onClose, book=props.book, mode=props.mode, onDone=props.onDone;
+  var _f=useState({name:'',phone:'',email:'',date:'',duration:'2 tuần',address:''}), form=_f[0], setForm=_f[1];
+  var _s=useState('form'), step=_s[0], setStep=_s[1]; // 'form' | 'pay'
+  var code = useRef('HL'+Math.random().toString(36).substr(2,6).toUpperCase()).current;
+  var today = new Date().toISOString().split('T')[0];
+  function upd(k,v){ setForm(function(f){ var n={}; Object.keys(f).forEach(function(kk){n[kk]=f[kk];}); n[k]=v; return n; }); }
+  function reset(){ setForm({name:'',phone:'',email:'',date:'',duration:'2 tuần',address:''}); setStep('form'); }
+  function handleClose(){ reset(); onClose(); }
+
+  var qty = book ? book.qty : 0;
+  var price = book ? (mode==='buy' ? book.price : Math.round(book.price*0.3)) : 0;
+
+  function submit() {
+    if(!form.name||!form.phone||!form.email||!form.date){ toast('Vui lòng điền đầy đủ thông tin','error'); return; }
+    if(!/^[0-9]{9,11}$/.test(form.phone.replace(/\s/g,''))){ toast('Số điện thoại không hợp lệ (9–11 chữ số)','error'); return; }
+    if(mode==='offline'&&qty<1){ toast('Sách đã hết, không thể đặt','error'); return; }
+    setStep('pay');
+  }
+
+  function handlePaid(method) {
+    onDone && onDone({book:book, form:form, mode:mode, code:code, payMethod:method});
+    handleClose();
+  }
+
+  if(!open||!book) return null;
+  if(step==='pay') return ce(PayModal,{open:true, onClose:handleClose, amount:price, label:(mode==='buy'?'Mua: ':'Thuê: ')+book.title, onPaid:handlePaid});
+
+  return ce(Modal,{open:true, onClose:handleClose, title:mode==='buy'?'🛒 Mua Sách':'📦 Thuê Sách Giấy', size:'md',
+    footer:ce(React.Fragment,null,
+      ce('button',{className:'btn btn-ghost',onClick:handleClose},'Hủy'),
+      ce('button',{className:'btn btn-primary',onClick:submit},mode==='buy'?'Tiến hành mua →':'Xác nhận & Thanh toán →')
+    )
+  },
+    ce('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}},
+      ce('div',{style:{display:'flex',gap:'.75rem',alignItems:'center',padding:'.75rem',background:'var(--bg-2)',borderRadius:'var(--radius-sm)'}},
+        ce('div',{style:{width:40,height:50,background:'#B31A1A',borderRadius:4,display:'flex',alignItems:'center',justifyContent:'center',color:'#fff',fontSize:'1.2rem',flexShrink:0}},book.icon),
+        ce('div',null,
+          ce('div',{style:{fontWeight:700,fontSize:'.9rem'}},book.title),
+          ce('div',{style:{fontSize:'.8rem',color:'var(--fg-3)'}},book.code+' • '+(mode==='buy'?'Giá: '+price.toLocaleString()+'đ':'Còn: '+qty+' cuốn | Thuê: '+price.toLocaleString()+'đ'))
+        )
+      ),
+      ce('div',{className:'form-row'},
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Họ và tên *'), ce('input',{className:'form-input',placeholder:'Nguyễn Văn A',value:form.name,onChange:function(e){upd('name',e.target.value);}})),
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Số điện thoại *'), ce('input',{className:'form-input',placeholder:'0912345678',value:form.phone,onChange:function(e){upd('phone',e.target.value.replace(/[^0-9\s+]/g,''));}}))
+      ),
+      ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Email *'), ce('input',{className:'form-input',type:'email',placeholder:'email@gmail.com',value:form.email,onChange:function(e){upd('email',e.target.value);}})),
+      ce('div',{className:'form-row'},
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},mode==='offline'?'Ngày đến nhận *':'Ngày đặt *'), ce('input',{className:'form-input',type:'date',min:today,value:form.date,onChange:function(e){upd('date',e.target.value);}})),
+        mode==='offline' && ce('div',{className:'form-group'},
+          ce('label',{className:'form-label'},'Thời gian thuê'),
+          ce('select',{className:'form-input',value:form.duration,onChange:function(e){upd('duration',e.target.value);}},
+            ['1 tuần','2 tuần','1 tháng'].map(function(d){ return ce('option',{key:d,value:d},d); })
+          )
+        )
+      ),
+      mode==='buy' && ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Địa chỉ giao sách'), ce('input',{className:'form-input',placeholder:'Toà nhà C1, HUST, Hà Nội',value:form.address,onChange:function(e){upd('address',e.target.value);}}))
+    )
+  );
+}
+
+// ── ONLINE RENTAL ────────────────────────────────────
+function OnlineRental(props) {
+  var open=props.open, onClose=props.onClose, book=props.book, onDone=props.onDone;
+  var _s=useState('form'), step=_s[0], setStep=_s[1];
+  var _e=useState(''), endDate=_e[0], setEndDate=_e[1];
+  var now = new Date();
+  var defEnd = new Date(now.getTime()+30*24*60*60*1000).toISOString().split('T')[0];
+
+  useEffect(function(){ if(open){ setStep('form'); setEndDate(''); } },[open]);
+
+  function handlePaid(method) {
+    var chosen = endDate||defEnd;
+    onDone && onDone({book:book, start:now.toISOString(), end:chosen, payMethod:method});
+    toast('Đã thuê "'+book.title+'" thành công!','success');
+    onClose();
+  }
+
+  if(!open||!book) return null;
+  var fee = Math.round((book.price||0)*0.15);
+  if(step==='pay') return ce(PayModal,{open:true, onClose:onClose, amount:fee, label:'Thuê online: '+book.title, onPaid:handlePaid});
+
+  return ce(Modal,{open:true, onClose:onClose, title:'🌐 Thuê Sách Online', size:'sm',
+    footer:ce(React.Fragment,null,
+      ce('button',{className:'btn btn-ghost',onClick:onClose},'Hủy'),
+      ce('button',{className:'btn btn-primary',onClick:function(){setStep('pay');}},'Bắt đầu đọc →')
+    )
+  },
+    ce('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}},
+      ce('div',{style:{background:'var(--hust-red-muted)',borderRadius:'var(--radius-sm)',padding:'.75rem'}},
+        ce('div',{style:{fontWeight:700,color:'var(--hust-red)'}},book.title),
+        ce('div',{style:{fontSize:'.8rem',color:'var(--fg-2)',marginTop:'.25rem'}},'Bắt đầu: '+now.toLocaleDateString('vi-VN')+' • Phí: '+fee.toLocaleString()+'đ/tháng')
+      ),
+      ce('div',{className:'form-group'},
+        ce('label',{className:'form-label'},'Ngày kết thúc (mặc định 30 ngày)'),
+        ce('input',{className:'form-input',type:'date',min:now.toISOString().split('T')[0],defaultValue:defEnd,onChange:function(e){setEndDate(e.target.value);}})
+      ),
+      ce('div',{style:{fontSize:'.8rem',color:'var(--fg-3)',background:'var(--bg-2)',padding:'.75rem',borderRadius:'var(--radius-sm)'}},'📌 Hết hạn chỉ còn 2 phần Miễn phí. Nội dung có quảng cáo mỗi 2 phút khi đọc.')
+    )
+  );
+}
+
+// ── BOOK CARD ────────────────────────────────────────
+function BookCard(props) {
+  var book=props.book, onRead=props.onRead, onOnline=props.onOnline, onOffline=props.onOffline, onBuy=props.onBuy, isFav=props.isFav, onFav=props.onFav;
+  return ce('div',{className:'book-card'},
+    ce('div',{className:'book-cover'},
+      ce('span',{style:{fontSize:'2.5rem'}},book.icon),
+      ce('span',{className:'book-cover-code'},book.code)
+    ),
+    ce('div',{className:'book-info'},
+      ce('div',{className:'flex items-center justify-between'},
+        ce('div',{className:'book-title'},book.title),
+        ce('button',{style:{fontSize:'1.1rem',flexShrink:0,padding:'.2rem'},onClick:function(){onFav(book.id);}},isFav?'❤':'♡')
+      ),
+      ce('div',{className:'text-xs text-muted'},book.author),
+      ce('div',{className:'book-tags'},
+        ce('span',{className:'badge '+(book.status==='Còn sách'?'badge-green':'badge-red')},book.status),
+        ce('span',{className:'badge badge-primary'},book.type),
+        ce('span',{className:'badge badge-muted'},book.category)
+      ),
+      ce('div',{className:'text-xs text-muted mt-3',style:{flex:1}},book.desc.substring(0,80)+'…')
+    ),
+    ce('div',{className:'book-actions'},
+      ce('button',{className:'btn btn-ghost btn-sm',onClick:function(){onRead(book);},style:{flex:1}},'📖 Đọc'),
+      (book.type==='Online'||book.type==='Cả hai') && ce('button',{className:'btn btn-outline btn-sm',onClick:function(){onOnline(book);},style:{flex:1}},'🌐 Online'),
+      (book.type==='Offline'||book.type==='Cả hai')&&book.qty>0 && ce('button',{className:'btn btn-ghost btn-sm',onClick:function(){onOffline(book);},style:{flex:1}},'📦 Thuê'),
+      ce('button',{className:'btn btn-primary btn-sm',onClick:function(){onBuy(book);}},'🛒')
+    )
+  );
+}
+
+// ── LIBRARY PAGE ─────────────────────────────────────
+function LibraryPage(props) {
+  var shelf=props.shelf, setShelf=props.setShelf;
+  var _q=useState(''), search=_q[0], setSearch=_q[1];
+  var _c=useState('Tất cả'), cat=_c[0], setCat=_c[1];
+  var _t=useState('Tất cả'), typ=_t[0], setTyp=_t[1];
+  var _fav=useState([]), favs=_fav[0], setFavs=_fav[1];
+  var _rd=useState(null), readBook=_rd[0], setReadBook=_rd[1];
+  var _on=useState(null), onlineBook=_on[0], setOnlineBook=_on[1];
+  var _of=useState({open:false,book:null,mode:'offline'}), ofState=_of[0], setOfState=_of[1];
+  var _bk=useState(BOOKS), books=_bk[0], setBooks=_bk[1];
+
+  var rentedIds = useMemo(function(){ return new Set((shelf.online||[]).map(function(x){return x.bookId;})); },[shelf.online]);
+
+  var filtered = useMemo(function(){
+    return books.filter(function(b){
+      var ms = !search || b.title.toLowerCase().indexOf(search.toLowerCase())>-1 || b.code.toLowerCase().indexOf(search.toLowerCase())>-1;
+      var mc = cat==='Tất cả'||b.category===cat;
+      var mt = typ==='Tất cả'||b.type===typ||b.type==='Cả hai';
+      return ms&&mc&&mt;
+    });
+  },[books,search,cat,typ]);
+
+  function toggleFav(id){ setFavs(function(p){ return p.indexOf(id)>-1?p.filter(function(x){return x!==id;}):[].concat(p,[id]); }); }
+
+  function handleOfflineDone(info) {
+    setBooks(function(bs){ return bs.map(function(b){ return b.id===info.book.id?Object.assign({},b,{qty:Math.max(0,b.qty-1)}):b; }); });
+    var item = {id:'sh'+Date.now(),bookId:info.book.id,title:info.book.title,code:info.book.code,mode:info.mode,status:'Chờ đến lấy',date:info.form.date,duration:info.form.duration,phone:info.form.phone,name:info.form.name,confirmCode:info.code,payMethod:info.payMethod};
+    setShelf(function(p){ return Object.assign({},p,{offline:[].concat(p.offline||[],[item])}); });
+    toast('Đặt "'+info.book.title+'" thành công! Mã: '+info.code,'success');
+  }
+
+  function handleOnlineDone(info) {
+    var item = {id:'so'+Date.now(),bookId:info.book.id,title:info.book.title,code:info.book.code,start:info.start,end:info.end,book:info.book};
+    setShelf(function(p){ return Object.assign({},p,{online:[].concat(p.online||[],[item])}); });
+  }
+
+  return ce('div',null,
+    ce('div',{className:'hero'},
+      ce('div',{className:'hero-title'},'📚 HustLib'),
+      ce('div',{className:'hero-sub'},'Thư viện giáo trình chính thức Đại học Bách Khoa Hà Nội – Tra cứu, thuê và đọc online mọi lúc mọi nơi.'),
+      ce('div',{className:'stats-bar'},
+        ce('div',null,ce('div',{className:'stat-num'},books.length),ce('div',{className:'stat-label'},'Giáo trình')),
+        ce('div',null,ce('div',{className:'stat-num'},books.filter(function(b){return b.status==='Còn sách';}).length),ce('div',{className:'stat-label'},'Còn sách')),
+        ce('div',null,ce('div',{className:'stat-num'},'6'),ce('div',{className:'stat-label'},'Viện'))
+      )
+    ),
+    ce('div',{className:'filter-bar',style:{marginBottom:'1.25rem'}},
+      ce('div',null,
+        ce('input',{className:'form-input',placeholder:'🔍 Tìm theo tên hoặc mã học phần...',value:search,onChange:function(e){setSearch(e.target.value);},style:{maxWidth:400}})
+      ),
+      ce('div',{className:'filter-row'},
+        ce('span',{className:'text-xs text-muted',style:{marginRight:'.25rem'}},'Khoa:'),
+        CATEGORIES.map(function(c){ return ce('button',{key:c,className:'chip'+(cat===c?' active':''),onClick:function(){setCat(c);}},c); })
+      ),
+      ce('div',{className:'filter-row'},
+        ce('span',{className:'text-xs text-muted',style:{marginRight:'.25rem'}},'Hình thức:'),
+        ['Tất cả','Online','Offline','Cả hai'].map(function(t){ return ce('button',{key:t,className:'chip'+(typ===t?' active':''),onClick:function(){setTyp(t);}},t); })
+      )
+    ),
+    ce('div',{className:'flex items-center justify-between mb-4'},
+      ce('div',{className:'section-title'},'Danh mục ('+filtered.length+')')
+    ),
+    filtered.length===0
+      ? ce('div',{style:{textAlign:'center',padding:'3rem',color:'var(--fg-3)'}},'📭 Không tìm thấy giáo trình phù hợp')
+      : ce('div',{className:'book-grid'},
+          filtered.map(function(book){
+            return ce(BookCard,{key:book.id,book:book,isFav:favs.indexOf(book.id)>-1,onFav:toggleFav,
+              onRead:function(b){setReadBook(b);},
+              onOnline:function(b){setOnlineBook(b);},
+              onOffline:function(b){setOfState({open:true,book:b,mode:'offline'});},
+              onBuy:function(b){setOfState({open:true,book:b,mode:'buy'});}
+            });
+          })
+        ),
+    ce(PDFReader,{open:!!readBook,onClose:function(){setReadBook(null);},book:readBook,isRented:readBook?rentedIds.has(readBook.id):false}),
+    ce(OnlineRental,{open:!!onlineBook,onClose:function(){setOnlineBook(null);},book:onlineBook,onDone:handleOnlineDone}),
+    ce(RentalForm,{open:ofState.open,onClose:function(){setOfState({open:false,book:null,mode:'offline'});},book:ofState.book,mode:ofState.mode,onDone:handleOfflineDone})
+  );
+}
+
+// ── MY SHELF ─────────────────────────────────────────
+function ShelfPage(props) {
+  var shelf=props.shelf, setShelf=props.setShelf;
+  var _t=useState('online'), tab=_t[0], setTab=_t[1];
+  var _r=useState(null), readBook=_r[0], setReadBook=_r[1];
+  var rentedIds = useMemo(function(){ return new Set((shelf.online||[]).map(function(x){return x.bookId;})); },[shelf.online]);
+
+  function sClass(s){ return {Chờ:'badge-yellow','Chờ đến lấy':'badge-yellow','Đang mượn':'badge-green','Đã trả':'badge-muted'}[s]||'badge-muted'; }
+  function updStatus(id,s){ setShelf(function(p){ return Object.assign({},p,{offline:p.offline.map(function(x){ return x.id===id?Object.assign({},x,{status:s}):x; })}); }); toast('Đã cập nhật','success'); }
+
+  return ce('div',null,
+    ce('div',{className:'section-title mb-4'},'📖 Tủ sách của tôi'),
+    ce('div',{className:'tabs mb-4'},
+      ce('button',{className:'tab'+(tab==='online'?' active':''),onClick:function(){setTab('online');}},'🌐 Thuê online ('+(shelf.online||[]).length+')'),
+      ce('button',{className:'tab'+(tab==='offline'?' active':''),onClick:function(){setTab('offline');}},'📦 Lịch hẹn ('+(shelf.offline||[]).length+')')
+    ),
+    tab==='online' && ce('div',{style:{display:'flex',flexDirection:'column',gap:'.75rem'}},
+      (shelf.online||[]).length===0
+        ? ce('div',{style:{textAlign:'center',padding:'3rem',color:'var(--fg-3)'}},'📭 Chưa có sách online nào')
+        : (shelf.online||[]).map(function(item){
+            var valid = new Date()<=new Date(item.end);
+            return ce('div',{key:item.id,className:'shelf-item'},
+              ce('div',{className:'shelf-icon'},'📗'),
+              ce('div',{className:'shelf-info'},
+                ce('div',{className:'shelf-title'},item.title),
+                ce('div',{className:'shelf-sub'},'Mã: '+item.code+' • Hết hạn: '+new Date(item.end).toLocaleDateString('vi-VN'))
+              ),
+              ce('div',{style:{display:'flex',flexDirection:'column',gap:'.3rem',alignItems:'flex-end',flexShrink:0}},
+                ce('span',{className:'badge '+(valid?'badge-green':'badge-red')},valid?'Còn hạn':'Hết hạn'),
+                valid && ce('button',{className:'btn btn-outline btn-sm',onClick:function(){
+                  setReadBook(item.book || BOOKS.find(function(b){ return b.id === item.bookId; }));
+                }},'📖 Đọc')
+              )
+            );
+          })
+    ),
+    tab==='offline' && ce('div',{style:{display:'flex',flexDirection:'column',gap:'.75rem'}},
+      (shelf.offline||[]).length===0
+        ? ce('div',{style:{textAlign:'center',padding:'3rem',color:'var(--fg-3)'}},'📭 Chưa có lịch hẹn nào')
+        : (shelf.offline||[]).map(function(item){
+            return ce('div',{key:item.id,className:'shelf-item'},
+              ce('div',{className:'shelf-icon'},item.mode==='buy'?'🛒':'📦'),
+              ce('div',{className:'shelf-info'},
+                ce('div',{className:'shelf-title'},item.title),
+                ce('div',{className:'shelf-sub'},item.date+' • '+(item.duration||'Mua')+' • '+item.confirmCode+' • '+(item.payMethod==='online'?'Online':'Offline'))
+              ),
+              ce('div',{style:{display:'flex',gap:'.4rem',alignItems:'center',flexShrink:0}},
+                ce('span',{className:'badge '+sClass(item.status)},item.status),
+                item.status==='Chờ đến lấy' && ce('button',{className:'btn btn-ghost btn-sm',onClick:function(){updStatus(item.id,'Đang mượn');}},'✓ Nhận'),
+                item.status==='Đang mượn' && ce('button',{className:'btn btn-ghost btn-sm',onClick:function(){updStatus(item.id,'Đã trả');}},'↩ Trả')
+              )
+            );
+          })
+    ),
+    ce(PDFReader,{open:!!readBook,onClose:function(){setReadBook(null);},book:readBook,isRented:readBook?rentedIds.has(readBook&&readBook.id):false})
+  );
+}
+
+// ── SEAT BOOKING ─────────────────────────────────────
+function BookingPage() {
+  var _d=useState(new Date().toISOString().split('T')[0]), date=_d[0], setDate=_d[1];
+  var _s=useState('08:00'), start=_s[0], setStart=_s[1];
+  var _e=useState('10:00'), end=_e[0], setEnd=_e[1];
+  var _sp=useState('all'), space=_sp[0], setSpace=_sp[1];
+  var _seats=useState(INIT_SEATS), seats=_seats[0], setSeats=_seats[1];
+  var _sel=useState(null), selSeat=_sel[0], setSelSeat=_sel[1];
+  var _sh=useState(false), sheetOpen=_sh[0], setSheetOpen=_sh[1];
+  var _my=useState([]), myBookings=_my[0], setMyBookings=_my[1];
+  var _name=useState(''), name=_name[0], setName=_name[1];
+  var _phone=useState(''), phone=_phone[0], setPhone=_phone[1];
+
+  var endOpts = TIMESLOTS.filter(function(t){ return t>start; });
+  var hours = (function(){
+    var sh=parseInt(start),eh=parseInt(end),sm=parseInt(start.split(':')[1]),em=parseInt(end.split(':')[1]);
+    return Math.max(1,Math.round((eh*60+em-sh*60-sm)/60));
+  })();
+
+  function clickSeat(seat) {
+    if(seat.status!=='avail') return;
+    setSelSeat(seat); setSheetOpen(true);
+  }
+
+  function confirm() {
+    if(!name||!phone){ toast('Vui lòng nhập họ tên và số điện thoại','error'); return; }
+    if(!/^[0-9]{9,11}$/.test(phone.replace(/\s/g,''))){ toast('Số điện thoại không hợp lệ','error'); return; }
+    setSeats(function(p){ return p.map(function(s){ return s.id===selSeat.id?Object.assign({},s,{status:'booked'}):s; }); });
+    setMyBookings(function(p){ return [].concat(p,[Object.assign({},selSeat,{date:date,start:start,end:end,name:name,phone:phone})]); });
+    setSheetOpen(false); setSelSeat(null);
+    toast('Đã đặt ghế '+selSeat.id+' ('+start+'–'+end+') thành công!','success');
+  }
+
+  var ROWS=['A','B','C','D','E','F'];
+  return ce('div',{style:{display:'flex',flexDirection:'column',gap:'1.25rem'}},
+    ce('div',{className:'section-title'},'🪑 Đặt Chỗ Ngồi Học Thông Minh'),
+    ce('div',{className:'filter-bar'},
+      ce('div',{className:'form-row'},
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'📅 Ngày học'), ce('input',{className:'form-input',type:'date',min:new Date().toISOString().split('T')[0],value:date,onChange:function(e){setDate(e.target.value);}})),
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'⏰ Giờ bắt đầu'),
+          ce('select',{className:'form-input',value:start,onChange:function(e){
+            setStart(e.target.value);
+            if(e.target.value>=end){ var idx=TIMESLOTS.indexOf(e.target.value); setEnd(TIMESLOTS[idx+1]||'22:00'); }
+          }}, TIMESLOTS.slice(0,-1).map(function(t){ return ce('option',{key:t,value:t},t); }))
+        ),
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'⏰ Giờ kết thúc'),
+          ce('select',{className:'form-input',value:end,onChange:function(e){setEnd(e.target.value);}},
+            endOpts.map(function(t){ return ce('option',{key:t,value:t},t); })
+          )
+        )
+      ),
+      ce('div',{className:'filter-row'},
+        ce('span',{className:'text-xs text-muted',style:{marginRight:'.25rem'}},'Loại:'),
+        [['all','Tất cả'],['single','Bàn đơn'],['group','Bàn nhóm'],['room','Phòng họp']].map(function(pair){
+          return ce('button',{key:pair[0],className:'chip'+(space===pair[0]?' active':''),onClick:function(){setSpace(pair[0]);}},pair[1]);
+        })
+      )
+    ),
+    ce('div',{style:{display:'flex',gap:'.75rem',flexWrap:'wrap'}},
+      [{l:'Trống',n:seats.filter(function(s){return s.status==='avail';}).length,c:'badge-green'},
+       {l:'Đã đặt',n:seats.filter(function(s){return s.status==='booked';}).length,c:'badge-red'},
+       {l:'Hỏng',n:seats.filter(function(s){return s.status==='broken';}).length,c:'badge-muted'}]
+        .map(function(x){ return ce('span',{key:x.l,className:'badge '+x.c},x.l+': '+x.n); })
+    ),
+    ce('div',{className:'card'},
+      ce('div',{className:'card-header',style:{display:'flex',alignItems:'center',justifyContent:'space-between'}},
+        ce('span',{style:{fontWeight:700}},'🏛 Sơ đồ – Thư viện Tạ Quang Bửu'),
+        ce('span',{className:'text-xs text-muted'},date+' • '+start+'–'+end)
+      ),
+      ce('div',{className:'seat-legend'},
+        [['#4caf50','#e8f5e9','Trống'],['#dc2626','rgba(220,38,38,.1)','Đã đặt'],['var(--border)','var(--muted-bg)','Hỏng']].map(function(x){
+          return ce('div',{key:x[2],className:'leg-item'},
+            ce('div',{className:'leg-dot',style:{borderColor:x[0],background:x[1]}}),
+            ce('span',{className:'text-xs text-muted'},x[2])
+          );
+        })
+      ),
+      ce('div',{className:'seat-grid-wrapper'},
+        ce('div',{style:{display:'flex',gap:'1rem',alignItems:'flex-start',padding:'0 1rem 1rem'}},
+          ce('div',{style:{display:'flex',flexDirection:'column',gap:8,paddingTop:4}},
+            ROWS.map(function(r){ return ce('div',{key:r,style:{width:20,height:44,display:'flex',alignItems:'center',justifyContent:'center',fontSize:'.75rem',color:'var(--fg-3)',fontWeight:700}},r); })
+          ),
+          ce('div',{className:'seat-grid'},
+            seats.map(function(seat){
+              return ce('div',{key:seat.id,className:'seat '+seat.status+(selSeat&&selSeat.id===seat.id?' sel':''),onClick:function(){clickSeat(seat);},title:seat.id},seat.col);
+            })
+          )
+        )
+      )
+    ),
+    myBookings.length>0 && ce('div',{className:'card'},
+      ce('div',{className:'card-header'},ce('span',{style:{fontWeight:700}},'✅ Ghế đã đặt của tôi')),
+      ce('div',{className:'card-body',style:{display:'flex',flexDirection:'column',gap:'.5rem'}},
+        myBookings.map(function(b,i){
+          return ce('div',{key:i,className:'shelf-item'},
+            ce('div',{className:'shelf-icon'},'🪑'),
+            ce('div',{className:'shelf-info'},
+              ce('div',{className:'shelf-title'},'Ghế '+b.id),
+              ce('div',{className:'shelf-sub'},b.date+' • '+b.start+'–'+b.end+' • '+b.name+' ('+b.phone+')')
+            ),
+            ce('span',{className:'badge badge-green'},(8000*hours).toLocaleString()+'đ')
+          );
+        })
+      )
+    ),
+    ce(Sheet,{open:sheetOpen,onClose:function(){setSheetOpen(false);setSelSeat(null);},title:'🪑 Xác nhận đặt chỗ',
+      footer:ce('button',{className:'btn btn-primary w-full',onClick:confirm},'✓ Xác nhận đặt chỗ')
+    },
+      selSeat && ce('div',{style:{display:'flex',flexDirection:'column',gap:'1rem'}},
+        ce('div',{style:{background:'var(--hust-red-muted)',borderRadius:'var(--radius-sm)',padding:'1rem',textAlign:'center'}},
+          ce('div',{style:{fontSize:'2rem',marginBottom:'.25rem'}},'🪑'),
+          ce('div',{style:{fontWeight:900,fontSize:'1.5rem',color:'var(--hust-red)'}},selSeat.id),
+          ce('div',{style:{fontSize:'.8rem',color:'var(--fg-3)',marginTop:'.2rem'}},'Thư viện Tạ Quang Bửu – Tầng 2')
+        ),
+        ce('div',{className:'card'},
+          ce('div',{className:'card-body',style:{display:'flex',flexDirection:'column',gap:'.5rem'}},
+            [['📅 Ngày',date],['⏰ Khung giờ',start+' – '+end+' ('+hours+'h)'],['💰 Tổng tiền',(8000*hours).toLocaleString()+'đ']]
+              .map(function(r){ return ce('div',{key:r[0],style:{display:'flex',justifyContent:'space-between',fontSize:'.875rem'}},ce('span',{className:'text-muted'},r[0]),ce('span',{style:{fontWeight:600}},r[1])); })
+          )
+        ),
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Họ và tên *'), ce('input',{className:'form-input',placeholder:'Nguyễn Văn A',value:name,onChange:function(e){setName(e.target.value);}})),
+        ce('div',{className:'form-group'}, ce('label',{className:'form-label'},'Số điện thoại *'), ce('input',{className:'form-input',placeholder:'0912345678',value:phone,onChange:function(e){setPhone(e.target.value.replace(/[^0-9\s+]/g,''));}}))
+      )
+    )
+  );
+}
+
+// ── HOME PAGE ────────────────────────────────────────
+function HomePage(props) {
+  var setPage=props.setPage;
+  return ce('div',{style:{display:'flex',flexDirection:'column',gap:'2rem'}},
+    ce('div',{className:'hero'},
+      ce('div',{className:'hero-title'},'🏛 HustLib'),
+      ce('div',{className:'hero-sub'},'Nền tảng thư viện số tích hợp của Đại học Bách Khoa Hà Nội — Tra cứu giáo trình, đặt chỗ học và quản lý tủ sách cá nhân.'),
+      ce('div',{className:'hero-actions'},
+        ce('button',{className:'hero-btn hero-btn-w',onClick:function(){setPage('library');}},'📚 Khám phá thư viện'),
+        ce('button',{className:'hero-btn hero-btn-o',onClick:function(){setPage('booking');}},'🪑 Đặt chỗ ngồi học')
+      ),
+      ce('div',{className:'stats-bar'},
+        ce('div',null,ce('div',{className:'stat-num'},'2,400+'),ce('div',{className:'stat-label'},'Giáo trình')),
+        ce('div',null,ce('div',{className:'stat-num'},'480'),ce('div',{className:'stat-label'},'Chỗ ngồi')),
+        ce('div',null,ce('div',{className:'stat-num'},'24/7'),ce('div',{className:'stat-label'},'Trực tuyến'))
+      )
+    ),
+    ce('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(260px,1fr))',gap:'1rem'}},
+      [{icon:'📚',title:'Thư viện Giáo trình',desc:'Tra cứu, thuê online và đặt lịch nhận sách giấy. Hỗ trợ toàn bộ mã học phần HUST.',page:'library',label:'Vào thư viện →',color:'#B31A1A'},
+       {icon:'🪑',title:'Đặt Chỗ Ngồi Học',desc:'Xem sơ đồ thời gian thực và đặt chỗ tại thư viện Tạ Quang Bửu.',page:'booking',label:'Đặt chỗ →',color:'#1565C0'},
+       {icon:'📖',title:'Tủ Sách Cá Nhân',desc:'Quản lý sách đang thuê, lịch hẹn nhận sách và theo dõi trạng thái đơn.',page:'shelf',label:'Xem tủ sách →',color:'#2E7D32'}]
+        .map(function(item){
+          return ce('div',{key:item.title,className:'card',style:{cursor:'pointer'},onClick:function(){setPage(item.page);}},
+            ce('div',{className:'card-body',style:{display:'flex',flexDirection:'column',gap:'.75rem'}},
+              ce('div',{style:{fontSize:'2rem'}},item.icon),
+              ce('div',{style:{fontWeight:700,fontSize:'1.1rem'}},item.title),
+              ce('div',{style:{fontSize:'.875rem',color:'var(--fg-3)',flex:1}},item.desc),
+              ce('div',{style:{color:item.color,fontWeight:700,fontSize:'.875rem'}},item.label)
+            )
+          );
+        })
+    ),
+    ce('div',null,
+      ce('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'.75rem'}},
+        ce('div',{className:'section-title'},'Giáo trình nổi bật'),
+        ce('button',{className:'btn btn-ghost btn-sm',onClick:function(){setPage('library');}},'Xem tất cả →')
+      ),
+      ce('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fill,minmax(150px,1fr))',gap:'.75rem'}},
+        BOOKS.slice(0,4).map(function(book){
+          return ce('div',{key:book.id,className:'card',style:{cursor:'pointer'},onClick:function(){setPage('library');}},
+            ce('div',{style:{height:80,background:'linear-gradient(135deg,#B31A1A 0%,#7a1010 100%)',display:'flex',alignItems:'center',justifyContent:'center',fontSize:'1.8rem'}},book.icon),
+            ce('div',{style:{padding:'.6rem'}},
+              ce('div',{style:{fontWeight:700,fontSize:'.8rem',marginBottom:'.2rem'}},book.title),
+              ce('div',{style:{fontSize:'.7rem',color:'var(--fg-3)'}},book.code)
+            )
+          );
+        })
+      )
+    )
+  );
+}
+
+// ── ROOT APP ─────────────────────────────────────────
+function App() {
+  var _p=useState('home'), page=_p[0], setPage=_p[1];
+  var _m=useState(false), menuOpen=_m[0], setMenuOpen=_m[1];
+  var _sh=useState({online:[],offline:[]}), shelf=_sh[0], setShelf=_sh[1];
+  var NAV=[{id:'home',label:'🏠 Trang chủ'},{id:'library',label:'📚 Thư viện'},{id:'booking',label:'🪑 Đặt chỗ'},{id:'shelf',label:'👤 Tủ sách'}];
+
+  function renderPage(){
+    if(page==='library') return ce(LibraryPage,{shelf:shelf,setShelf:setShelf});
+    if(page==='booking') return ce(BookingPage,null);
+    if(page==='shelf') return ce(ShelfPage,{shelf:shelf,setShelf:setShelf});
+    return ce(HomePage,{setPage:setPage});
+  }
+
+  return ce('div',{className:'app'},
+    ce('nav',{className:'nav'},
+      ce('div',{className:'nav-inner'},
+        ce('div',{className:'nav-logo',onClick:function(){setPage('home');}},
+          ce('span',{style:{fontSize:'1.3rem'}},'🏛'),
+          ce('span',null,'Hust'),
+          ce('span',null,'Lib')
+        ),
+        ce('div',{className:'nav-links'+(menuOpen?' open':'')},
+          NAV.map(function(link){
+            return ce('button',{key:link.id,className:'nav-link'+(page===link.id?' active':''),onClick:function(){setPage(link.id);setMenuOpen(false);}},link.label);
+          })
+        ),
+        ce('button',{className:'nav-hamburger',onClick:function(){setMenuOpen(function(m){return !m;});}},menuOpen?'✕':'☰')
+      )
+    ),
+    ce('main',{className:'page'},renderPage()),
+    ce(ToastRoot,null)
+  );
+}
+
+ReactDOM.render(ce(App,null), document.getElementById('root'));
+</script>
+</body>
+</html>
